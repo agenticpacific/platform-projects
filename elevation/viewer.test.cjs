@@ -12,7 +12,7 @@ function createViewer(href = 'http://localhost/elevation/') {
         if (!elements.has(id)) {
             elements.set(id, {
                 style: {}, dataset: {}, handlers: {}, checked: true,
-                value: id === 'model' ? 'dsm' : id === 'opacity' ? '85' : '',
+                value: id === 'model' ? 'dsm' : id === 'opacity' ? '100' : '',
                 addEventListener(type, callback) { this.handlers[type] = callback; }
             });
         }
@@ -84,6 +84,7 @@ test('elevation colours interpolate, clamp and preserve no-data transparency', (
 
 test('switching models keeps opacity and reuses both dateline sources', () => {
     const { element, map, change } = createViewer();
+    assert.equal(map.layers['dsm-east'].paint['raster-opacity'], 1);
     change('opacity', '40');
     change('model', 'dtm');
     assert.equal(map.layers['dsm-east'].layout.visibility, 'none');
