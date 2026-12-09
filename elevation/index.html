@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agentic Pacific Elevation Models Fiji</title>
+    <meta property="og:description" content="Explore Fiji's digital surface and terrain models.">
+    <meta property="og:category" content="Raster & Imagery">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html, body, #map { height: 100%; }
+        body { margin: 0; font-family: 'Roboto', sans-serif; background: #102331; color: #f9fafb; }
+        * { box-sizing: border-box; }
+        .ui-stack {
+            position: absolute;
+            top: max(10px, env(safe-area-inset-top));
+            left: 16px;
+            right: 64px;
+            z-index: 3;
+            display: grid;
+            gap: 12px;
+            pointer-events: none;
+        }
+        .panel {
+            background: linear-gradient(135deg, rgba(15, 23, 42, .94), rgba(17, 24, 39, .88));
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+            pointer-events: auto;
+        }
+        .banner { max-width: 760px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; }
+        .banner img { width: 76px; height: auto; }
+        h1 { margin: 0; font-size: clamp(18px, 2.2vw, 28px); line-height: 1.15; letter-spacing: -.02em; }
+        p { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #cbd5e1; }
+        a { color: #5cd5b4; }
+        .controls { width: min(100%, 400px); padding: 16px; display: grid; gap: 14px; }
+        label, .eyebrow { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+        select, button { font: inherit; color: inherit; border: 1px solid #536173; border-radius: 10px; background: #1e293b; }
+        select { width: 100%; padding: 10px; margin-top: 7px; font-size: 13px; }
+        button { padding: 9px 12px; cursor: pointer; font-size: 12px; }
+        button:hover { background: #334155; }
+        :focus-visible { outline: 2px solid #5cd5b4; outline-offset: 3px; }
+        input[type="range"] { width: 100%; margin: 12px 0 0; accent-color: #5cd5b4; cursor: pointer; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        output { font-size: 12px; color: #5cd5b4; }
+        .checkbox { display: flex; align-items: center; gap: 8px; font-size: 12px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+        input[type="checkbox"] { accent-color: #5cd5b4; }
+        #status { margin: 0; font-size: 12px; }
+        #status[data-error="true"] { color: #fda4af; }
+        .legend { position: absolute; bottom: 32px; left: 16px; z-index: 2; width: 300px; padding: 14px 16px; border-radius: 14px; }
+        .legend h2 { font-size: 13px; margin: 0 0 12px; }
+        #colorRamp { height: 14px; border-radius: 5px; }
+        .ticks { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-top: 6px; }
+        .legend p { font-size: 11px; margin-top: 8px; }
+        @media (max-width: 700px) {
+            .ui-stack { left: 12px; right: 56px; gap: 8px; }
+            .banner { padding: 12px; gap: 10px; }
+            .banner img { width: 44px; }
+            .banner p { display: none; }
+            .controls { padding: 12px; gap: 10px; }
+            .legend { left: 12px; width: min(300px, calc(100% - 68px)); padding: 12px; }
+        }
+        @media (max-height: 600px) {
+            .banner { display: none; }
+            .controls { gap: 8px; padding: 10px 12px; }
+            .legend { left: auto; right: 56px; bottom: 32px; width: 240px; }
+        }
+        @media (max-height: 600px) and (min-width: 600px) {
+            .controls { width: min(400px, calc(100vw - 340px)); }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="map" aria-label="Interactive map of Fiji elevation"></div>
+    <div class="ui-stack">
+        <header class="banner panel">
+            <img src="../logo.png" alt="Agentic Pacific Logo">
+            <div>
+                <h1>Surface &amp; Terrain Models for Fiji</h1>
+                <p>Explore elevation across Fiji, from bare-earth terrain to the surface of vegetation and buildings.
+                    Switch models to compare them using distinct colour palettes and a common elevation range.</p>
+            </div>
+        </header>
+        <section class="controls panel" aria-label="Elevation controls">
+            <div>
+                <label for="model">Elevation model</label>
+                <select id="model" disabled>
+                    <option value="dsm">Digital Surface Model (DSM)</option>
+                    <option value="dtm">Digital Terrain Model (DTM)</option>
+                </select>
+                <p id="modelDescription">Surface elevation including vegetation and buildings.</p>
+            </div>
+            <div>
+                <div class="row">
+                    <label for="opacity">Layer opacity</label>
+                    <output id="opacityValue" for="opacity">85%</output>
+                </div>
+                <input id="opacity" type="range" min="0" max="100" step="1" value="85" disabled>
+            </div>
+            <div class="row">
+                <label class="checkbox"><input id="imagery" type="checkbox" checked disabled>Satellite basemap</label>
+                <button id="reset" type="button" disabled>Reset view</button>
+            </div>
+            <p id="status" role="status" aria-live="polite">Loading elevation viewer...</p>
+        </section>
+    </div>
+    <aside class="legend panel" aria-label="Elevation legend">
+        <h2><span id="legendModel">Surface</span> elevation (metres)</h2>
+        <div id="colorRamp"></div>
+        <div class="ticks"><span>&le; 0</span><span>700</span><span>&ge; 1,400 m</span></div>
+        <p id="legendDescription">Surface: green to brown. No-data areas are transparent.</p>
+    </aside>
+    <script src="https://unpkg.com/@geomatico/maplibre-cog-protocol@0.5.0/dist/index.js"></script>
+    <script>
+        const status = document.getElementById('status');
+        const modelSelect = document.getElementById('model');
+        const opacityInput = document.getElementById('opacity');
+        const imageryInput = document.getElementById('imagery');
+        const resetButton = document.getElementById('reset');
+        const surfaceRamp = [
+            [0, [40, 115, 91]],
+            [100, [110, 165, 92]],
+            [300, [195, 199, 116]],
+            [600, [201, 164, 103]],
+            [1000, [151, 119, 104]],
+            [1400, [245, 245, 240]]
+        ];
+        const terrainRamp = [
+            [0, [39, 23, 78]],
+            [100, [73, 53, 121]],
+            [300, [102, 87, 160]],
+            [600, [147, 148, 196]],
+            [1000, [198, 204, 227]],
+            [1400, [245, 246, 255]]
+        ];
+        const models = {
+            dsm: {
+                label: 'Surface',
+                description: 'Surface elevation including vegetation and buildings.',
+                palette: 'green to brown',
+                ramp: surfaceRamp
+            },
+            dtm: {
+                label: 'Terrain',
+                description: 'Bare-earth elevation with vegetation and buildings removed.',
+                palette: 'purple to pale lavender',
+                ramp: terrainRamp
+            }
+        };
+        const sides = ['east', 'west'];
+
+        function elevationColor(pixel, color, metadata, ramp) {
+            const value = pixel[0];
+            if (!Number.isFinite(value) || value === metadata.noData) {
+                color.set([0, 0, 0, 0]);
+                return;
+            }
+            const height = Math.max(0, Math.min(1400, value));
+            let index = 1;
+            while (height > ramp[index][0]) index++;
+            const [low, from] = ramp[index - 1];
+            const [high, to] = ramp[index];
+            const fraction = (height - low) / (high - low);
+            for (let channel = 0; channel < 3; channel++) {
+                color[channel] = from[channel] + fraction * (to[channel] - from[channel]);
+            }
+            color[3] = 255;
+        }
+
+        function showError(message) {
+            status.dataset.error = 'true';
+            status.textContent = message;
+        }
+
+        if (typeof MaplibreCOGProtocol === 'undefined') {
+            showError('Map libraries could not load. Check your connection and reload.');
+        } else {
+            import('https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.mjs').then(initializeMap, error => {
+                console.error('MapLibre could not load:', error);
+                showError('Map libraries could not load. Check your connection and reload.');
+            });
+        }
+
+        function initializeMap(maplibregl) {
+            maplibregl.addProtocol('cog', MaplibreCOGProtocol.cogProtocol);
+            const urls = {};
+            for (const model of Object.keys(models)) {
+                urls[model] = sides.map(side => new URL(`../data/fj_elevation/${model}_3857_${side}.tif`, location.href).href);
+                for (const url of urls[model]) {
+                    MaplibreCOGProtocol.setColorFunction(url, (pixel, color, metadata) => {
+                        elevationColor(pixel, color, metadata, models[model].ramp);
+                    });
+                }
+            }
+
+            const initialView = { center: [179.1, -17.5], zoom: 6.5, bearing: 0, pitch: 0 };
+            const map = new maplibregl.Map({
+                container: 'map',
+                style: {
+                    version: 8,
+                    sources: {},
+                    layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#102331' } }]
+                },
+                ...initialView,
+                maxZoom: 16,
+                attributionControl: false
+            });
+            map.addControl(new maplibregl.NavigationControl(), 'top-right');
+            map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
+            map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+
+            const loadedModels = new Set();
+            const failedSources = new Set();
+            let ready = false;
+            const sourceIds = () => sides.map(side => `${modelSelect.value}-${side}`);
+
+            function updateStatus() {
+                if (!ready) return;
+                if (sourceIds().some(id => failedSources.has(id))) {
+                    showError('Elevation could not load. Check the display COGs and HTTP range support, then reload.');
+                } else if (imageryInput.checked && failedSources.has('basemap')) {
+                    showError('Satellite imagery could not load. Disable the basemap or reload to retry.');
+                } else {
+                    status.dataset.error = 'false';
+                    status.textContent = sourceIds().every(id => map.isSourceLoaded(id))
+                        ? `${models[modelSelect.value].label} model ready. Pan and zoom to explore.`
+                        : `Loading ${models[modelSelect.value].label.toLowerCase()} elevation...`;
+                }
+            }
+
+            function selectModel() {
+                const selected = modelSelect.value;
+                if (!loadedModels.has(selected)) {
+                    urls[selected].forEach((url, index) => {
+                        const id = `${selected}-${sides[index]}`;
+                        map.addSource(id, {
+                            type: 'raster',
+                            url: `cog://${url}`,
+                            tileSize: 256,
+                            attribution: '<a href="https://agenticpacific.com.fj">Agentic Pacific</a>'
+                        });
+                        map.addLayer({
+                            id,
+                            source: id,
+                            type: 'raster',
+                            paint: {
+                                'raster-opacity': Number(opacityInput.value) / 100,
+                                'raster-fade-duration': 0
+                            }
+                        });
+                    });
+                    loadedModels.add(selected);
+                }
+                for (const model of loadedModels) {
+                    for (const side of sides) {
+                        map.setLayoutProperty(`${model}-${side}`, 'visibility', model === selected ? 'visible' : 'none');
+                    }
+                }
+                document.getElementById('modelDescription').textContent = models[selected].description;
+                document.getElementById('legendModel').textContent = models[selected].label;
+                document.getElementById('legendDescription').textContent =
+                    `${models[selected].label}: ${models[selected].palette}. No-data areas are transparent.`;
+                document.getElementById('colorRamp').style.background = `linear-gradient(to right, ${
+                    models[selected].ramp.map(([height, rgb]) =>
+                        `rgb(${rgb.join(',')}) ${height / 1400 * 100}%`).join(', ')
+                })`;
+                updateStatus();
+            }
+
+            map.on('error', event => {
+                console.error('Elevation viewer:', event.error);
+                if (event.sourceId) {
+                    failedSources.add(event.sourceId);
+                    updateStatus();
+                } else {
+                    showError('The map could not render. Check your connection and WebGL support, then reload.');
+                }
+            });
+            map.on('sourcedata', updateStatus);
+            map.on('load', () => {
+                map.addSource('basemap', {
+                    type: 'raster',
+                    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                    tileSize: 256,
+                    attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+                });
+                map.addLayer({ id: 'basemap', type: 'raster', source: 'basemap' });
+                ready = true;
+                selectModel();
+                for (const control of [modelSelect, opacityInput, imageryInput, resetButton]) control.disabled = false;
+            });
+
+            modelSelect.addEventListener('change', selectModel);
+            opacityInput.addEventListener('input', () => {
+                const opacity = Number(opacityInput.value) / 100;
+                document.getElementById('opacityValue').value = `${opacityInput.value}%`;
+                for (const model of loadedModels) {
+                    for (const side of sides) map.setPaintProperty(`${model}-${side}`, 'raster-opacity', opacity);
+                }
+            });
+            imageryInput.addEventListener('change', () => {
+                map.setLayoutProperty('basemap', 'visibility', imageryInput.checked ? 'visible' : 'none');
+                updateStatus();
+            });
+            resetButton.addEventListener('click', () => map.easeTo(initialView));
+        }
+    </script>
+</body>
+
+</html>
