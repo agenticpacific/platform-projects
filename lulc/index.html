@@ -240,11 +240,13 @@
             '#B39FE1'
         ];
 
+        // Bump to force browsers to refetch COGs (e.g. after serving stale Git LFS pointers).
+        const cogVersion = '20261209';
         const createSplitCogEntry = (folder, stem, label) => ({
             label,
             urls: [
-                `${cogBaseUrl}/${folder}/${stem}_3857_east.tif`,
-                `${cogBaseUrl}/${folder}/${stem}_3857_west.tif`
+                `${cogBaseUrl}/${folder}/${stem}_3857_east.tif?v=${cogVersion}`,
+                `${cogBaseUrl}/${folder}/${stem}_3857_west.tif?v=${cogVersion}`
             ]
         });
 
