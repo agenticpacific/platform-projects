@@ -12,9 +12,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        html, body, #map { height: 100%; }
-        body { margin: 0; font-family: 'Roboto', sans-serif; background: #102331; color: #f9fafb; }
-        * { box-sizing: border-box; }
+        html,
+        body,
+        #map {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background: #102331;
+            color: #f9fafb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         .ui-stack {
             position: absolute;
             top: max(10px, env(safe-area-inset-top));
@@ -25,6 +39,7 @@
             gap: 12px;
             pointer-events: none;
         }
+
         .panel {
             background: linear-gradient(135deg, rgba(15, 23, 42, .94), rgba(17, 24, 39, .88));
             border: 1px solid rgba(255, 255, 255, .12);
@@ -33,45 +48,214 @@
             box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
             pointer-events: auto;
         }
-        .banner { max-width: 760px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; }
-        .banner img { width: 76px; height: auto; }
-        h1 { margin: 0; font-size: clamp(18px, 2.2vw, 28px); line-height: 1.15; letter-spacing: -.02em; }
-        p { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #cbd5e1; }
-        a { color: #5cd5b4; }
-        .controls { width: min(100%, 400px); padding: 16px; display: grid; gap: 14px; }
-        label, .eyebrow { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-        select, button { font: inherit; color: inherit; border: 1px solid #536173; border-radius: 10px; background: #1e293b; }
-        select { width: 100%; padding: 10px; margin-top: 7px; font-size: 13px; }
-        button { padding: 9px 12px; cursor: pointer; font-size: 12px; }
-        button:hover { background: #334155; }
-        :focus-visible { outline: 2px solid #5cd5b4; outline-offset: 3px; }
-        input[type="range"] { width: 100%; margin: 12px 0 0; accent-color: #5cd5b4; cursor: pointer; }
-        .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        output { font-size: 12px; color: #5cd5b4; }
-        .checkbox { display: flex; align-items: center; gap: 8px; font-size: 12px; text-transform: none; letter-spacing: 0; font-weight: 400; }
-        input[type="checkbox"] { accent-color: #5cd5b4; }
-        #status { margin: 0; font-size: 12px; }
-        #status[data-error="true"] { color: #fda4af; }
-        .legend { position: absolute; bottom: 32px; left: 16px; z-index: 2; width: 300px; padding: 14px 16px; border-radius: 14px; }
-        .legend h2 { font-size: 13px; margin: 0 0 12px; }
-        #colorRamp { height: 14px; border-radius: 5px; }
-        .ticks { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-top: 6px; }
-        .legend p { font-size: 11px; margin-top: 8px; }
+
+        .banner {
+            max-width: 760px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .banner img {
+            width: 76px;
+            height: auto;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(18px, 2.2vw, 28px);
+            line-height: 1.15;
+            letter-spacing: -.02em;
+        }
+
+        p {
+            margin: 10px 0 0;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        a {
+            color: #5cd5b4;
+        }
+
+        .controls {
+            width: min(100%, 400px);
+            padding: 16px;
+            display: grid;
+            gap: 14px;
+        }
+
+        label,
+        .eyebrow {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        select,
+        button {
+            font: inherit;
+            color: inherit;
+            border: 1px solid #536173;
+            border-radius: 10px;
+            background: #1e293b;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 7px;
+            font-size: 13px;
+        }
+
+        button {
+            padding: 9px 12px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        button:hover {
+            background: #334155;
+        }
+
+        :focus-visible {
+            outline: 2px solid #5cd5b4;
+            outline-offset: 3px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 12px 0 0;
+            accent-color: #5cd5b4;
+            cursor: pointer;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        output {
+            font-size: 12px;
+            color: #5cd5b4;
+        }
+
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 400;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #5cd5b4;
+        }
+
+        #status {
+            margin: 0;
+            font-size: 12px;
+        }
+
+        #status[data-error="true"] {
+            color: #fda4af;
+        }
+
+        .legend {
+            position: absolute;
+            bottom: 32px;
+            left: 16px;
+            z-index: 2;
+            width: 300px;
+            padding: 14px 16px;
+            border-radius: 14px;
+        }
+
+        .legend h2 {
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
+
+        #colorRamp {
+            height: 14px;
+            border-radius: 5px;
+        }
+
+        .ticks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-top: 6px;
+        }
+
+        .legend p {
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
         @media (max-width: 700px) {
-            .ui-stack { left: 12px; right: 56px; gap: 8px; }
-            .banner { padding: 12px; gap: 10px; }
-            .banner img { width: 44px; }
-            .banner p { display: none; }
-            .controls { padding: 12px; gap: 10px; }
-            .legend { left: 12px; width: min(300px, calc(100% - 68px)); padding: 12px; }
+            .ui-stack {
+                left: 12px;
+                right: 56px;
+                gap: 8px;
+            }
+
+            .banner {
+                padding: 12px;
+                gap: 10px;
+            }
+
+            .banner img {
+                width: 44px;
+            }
+
+            .banner p {
+                display: none;
+            }
+
+            .controls {
+                padding: 12px;
+                gap: 10px;
+            }
+
+            .legend {
+                left: 12px;
+                width: min(300px, calc(100% - 68px));
+                padding: 12px;
+            }
         }
+
         @media (max-height: 600px) {
-            .banner { display: none; }
-            .controls { gap: 8px; padding: 10px 12px; }
-            .legend { left: auto; right: 56px; bottom: 32px; width: 240px; }
+            .banner {
+                display: none;
+            }
+
+            .controls {
+                gap: 8px;
+                padding: 10px 12px;
+            }
+
+            .legend {
+                left: auto;
+                right: 56px;
+                bottom: 32px;
+                width: 240px;
+            }
         }
+
         @media (max-height: 600px) and (min-width: 600px) {
-            .controls { width: min(400px, calc(100vw - 340px)); }
+            .controls {
+                width: min(400px, calc(100vw - 340px));
+            }
         }
     </style>
 </head>
@@ -83,8 +267,14 @@
             <img src="../logo.png" alt="Agentic Pacific Logo">
             <div>
                 <h1>Digital 5m Surface and Terrain Models for Fiji Islands</h1>
-                <p>Explore Super-Resolution 5m Elevation Data across Fiji, from bare-earth terrain to the surface of vegetation, infrastructure and buildings.
-                    Switch models to compare them using distinct colour palettes and a common elevation range. Contact <a href="mailto:info@agenticpacific.com.fj">info@agenticpacific.com.fj</a> for derived-data and analytical products.</p>
+                <p>Explore Super-Resolution 5m Elevation Data across Fiji, from bare-earth terrain to the surface of
+                    vegetation, infrastructure and buildings.
+                    Switch models to compare them using distinct colour palettes and a common elevation range. Contact
+                    <a href="mailto:info@agenticpacific.com.fj">info@agenticpacific.com.fj</a> for derived-data and
+                    analytical products.
+                    Explore <a href="https://agenticpacific.com.fj/platform-projects/lulc/">LULC</a> Data for Fiji
+                    Islands.
+                </p>
             </div>
         </header>
         <section class="controls panel" aria-label="Elevation controls">
@@ -266,10 +456,9 @@
                 document.getElementById('legendModel').textContent = models[selected].label;
                 document.getElementById('legendDescription').textContent =
                     `${models[selected].label}: ${models[selected].palette}. No-data areas are transparent.`;
-                document.getElementById('colorRamp').style.background = `linear-gradient(to right, ${
-                    models[selected].ramp.map(([height, rgb]) =>
-                        `rgb(${rgb.join(',')}) ${height / 1400 * 100}%`).join(', ')
-                })`;
+                document.getElementById('colorRamp').style.background = `linear-gradient(to right, ${models[selected].ramp.map(([height, rgb]) =>
+                    `rgb(${rgb.join(',')}) ${height / 1400 * 100}%`).join(', ')
+                    })`;
                 updateStatus();
             }
 
