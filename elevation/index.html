@@ -199,7 +199,8 @@
                 }
             }
 
-            const initialView = { center: [179.1, -17.5], zoom: 6.5, bearing: 0, pitch: 0 };
+            // Matches the LULC viewer's initial view.
+            const initialView = { center: [178.53854456725483, -17.352011076376925], zoom: 8, bearing: 0, pitch: 0 };
             const map = new maplibregl.Map({
                 container: 'map',
                 style: {
@@ -208,7 +209,6 @@
                     layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#102331' } }]
                 },
                 ...initialView,
-                maxZoom: 16,
                 attributionControl: false
             });
             map.addControl(new maplibregl.NavigationControl(), 'top-right');

@@ -105,7 +105,8 @@ test('switching models keeps opacity and reuses both dateline sources', () => {
     element('imagery').handlers.change();
     assert.equal(map.layers.basemap.layout.visibility, 'none');
     element('reset').handlers.click();
-    assert.deepEqual([...map.view.center], [179.1, -17.5]);
+    assert.deepEqual([...map.view.center], [178.53854456725483, -17.352011076376925]);
+    assert.equal(map.view.zoom, 8);
 });
 
 test('source completion after a failure does not hide the error with a ready status', () => {
